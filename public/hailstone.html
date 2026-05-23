@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hailstone — Number Adventure!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+:root{
+  --orange:#ff5733;
+  --blue:#0bbcd4;
+  --yellow:#ffd60a;
+  --purple:#7b2fbe;
+  --green:#3cb944;
+  --pink:#ff4da6;
+  --ink:#1a1a4e;
+  --dim:#7777aa;
+  --line:#dde3ff;
+  --bg:#f4f6ff;
+  --white:#ffffff;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:'Nunito',sans-serif;
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  padding:24px 16px 70px;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ── floating bg stars ── */
+.bg-stars{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.bg-star{
+  position:absolute;border-radius:50%;opacity:.07;
+  animation:floatUp linear infinite;
+}
+@keyframes floatUp{
+  from{transform:translateY(110vh) rotate(0deg) scale(.7)}
+  to{transform:translateY(-15vh) rotate(360deg) scale(1.1)}
+}
+
+.wrap{width:100%;max-width:960px;position:relative;z-index:1;display:flex;flex-direction:column;gap:20px}
+
+/* ══════════════════════════════
+   HERO HEADER
+══════════════════════════════ */
+header{text-align:center;padding:10px 0 4px}
+.badge{
+  display:inline-flex;align-items:center;gap:7px;
+  font-size:12px;font-weight:900;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--purple);background:rgba(123,47,190,.1);
+  padding:6px 18px;border-radius:30px;margin-bottom:14px;
+  border:2px solid rgba(123,47,190,.2);
+}
+.hero-title{
+  font-family:'Fredoka One',cursive;
+  font-size:clamp(58px,12vw,110px);
+  line-height:.95;
+  background:linear-gradient(135deg,var(--orange),var(--pink),var(--purple));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  margin-bottom:12px;
+  filter:drop-shadow(2px 3px 0 rgba(123,47,190,.15));
+}
+.hero-sub{
+  font-size:clamp(14px,2.5vw,17px);font-weight:700;color:var(--dim);
+  max-width:600px;margin:0 auto;line-height:1.65;
+}
+
+/* ══════════════════════════════
+   QUICK RULES STRIP
+══════════════════════════════ */
+.rules-strip{
+  display:grid;grid-template-columns:1fr auto 1fr;
+  align-items:center;gap:12px;
+  background:var(--white);border:3px solid var(--line);
+  border-radius:24px;padding:18px 20px;
+  box-shadow:0 4px 18px rgba(0,0,0,.07);
+}
+.rule-box{
+  display:flex;align-items:center;gap:14px;
+  padding:14px 18px;border-radius:18px;
+}
+.rule-box.odd{background:linear-gradient(135deg,rgba(255,87,51,.12),rgba(255,77,166,.08));border:2.5px solid rgba(255,87,51,.3)}
+.rule-box.even{background:linear-gradient(135deg,rgba(11,188,212,.12),rgba(59,185,68,.08));border:2.5px solid rgba(11,188,212,.3)}
+.rule-icon{font-size:40px;line-height:1;flex-shrink:0}
+.rule-info{}
+.rule-label{font-size:11px;font-weight:900;letter-spacing:.18em;text-transform:uppercase;margin-bottom:3px}
+.rule-label.odd{color:var(--orange)}
+.rule-label.even{color:var(--blue)}
+.rule-formula{font-family:'Fredoka One',cursive;font-size:22px;color:var(--ink)}
+.rule-desc{font-size:12px;font-weight:700;color:var(--dim);margin-top:2px}
+.rule-divider{display:flex;flex-direction:column;align-items:center;gap:6px}
+.rule-divider span{font-family:'Fredoka One',cursive;font-size:13px;color:var(--dim);background:var(--bg);padding:4px 10px;border-radius:10px;border:2px solid var(--line)}
+.rule-goal{
+  grid-column:1/-1;
+  text-align:center;padding:10px 16px;
+  background:linear-gradient(135deg,rgba(255,214,10,.18),rgba(255,87,51,.1));
+  border-radius:14px;border:2px dashed var(--yellow);
+  font-family:'Fredoka One',cursive;font-size:16px;color:var(--ink);
+}
+.rule-goal em{color:var(--orange);font-style:normal}
+
+/* ══════════════════════════════
+   ABOUT — 4-CARD GRID
+══════════════════════════════ */
+.about-header{text-align:center}
+.about-header h2{
+  font-family:'Fredoka One',cursive;font-size:clamp(24px,5vw,36px);
+  color:var(--ink);margin-bottom:6px;
+}
+.about-header p{font-size:14px;font-weight:700;color:var(--dim);line-height:1.6}
+
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.acard{
+  border-radius:24px;background:var(--white);
+  padding:24px 22px;
+  border:3px solid var(--line);
+  box-shadow:0 4px 18px rgba(0,0,0,.06);
+  transition:transform .22s cubic-bezier(.34,1.56,.64,1),box-shadow .22s;
+  display:flex;flex-direction:column;gap:12px;
+}
+.acard:hover{transform:translateY(-5px) scale(1.015);box-shadow:0 12px 32px rgba(0,0,0,.12)}
+.acard-top{display:flex;align-items:center;gap:14px}
+.acard-emoji{
+  width:58px;height:58px;border-radius:18px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:30px;flex-shrink:0;
+}
+.acard-meta{}
+.acard-tag{
+  font-size:10px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;
+  padding:3px 10px;border-radius:10px;display:inline-block;margin-bottom:4px;
+}
+.acard h3{font-family:'Fredoka One',cursive;font-size:19px;color:var(--ink);line-height:1.2}
+
+/* card accent colours */
+.acard.c-orange{border-color:rgba(255,87,51,.35)}
+.acard.c-orange .acard-emoji{background:rgba(255,87,51,.12)}
+.acard.c-orange .acard-tag{background:rgba(255,87,51,.12);color:var(--orange)}
+.acard.c-purple{border-color:rgba(123,47,190,.3)}
+.acard.c-purple .acard-emoji{background:rgba(123,47,190,.1)}
+.acard.c-purple .acard-tag{background:rgba(123,47,190,.1);color:var(--purple)}
+.acard.c-blue{border-color:rgba(11,188,212,.3)}
+.acard.c-blue .acard-emoji{background:rgba(11,188,212,.1)}
+.acard.c-blue .acard-tag{background:rgba(11,188,212,.1);color:var(--blue)}
+.acard.c-green{border-color:rgba(59,185,68,.3)}
+.acard.c-green .acard-emoji{background:rgba(59,185,68,.1)}
+.acard.c-green .acard-tag{background:rgba(59,185,68,.1);color:var(--green)}
+
+/* visual sequence demo in card 1 */
+.seq-demo{
+  display:flex;align-items:center;flex-wrap:wrap;gap:5px;
+  background:var(--bg);border-radius:14px;padding:12px 14px;
+  border:2px solid var(--line);
+}
+.seq-n{
+  font-family:'Fredoka One',cursive;font-size:18px;
+  padding:4px 10px;border-radius:10px;color:white;
+}
+.seq-n.odd{background:var(--orange)}
+.seq-n.even{background:var(--blue)}
+.seq-n.one{background:var(--yellow);color:var(--ink)}
+.seq-arrow{font-size:14px;color:var(--dim);font-weight:900}
+.seq-caption{font-size:11px;font-weight:800;color:var(--dim);text-align:center;margin-top:4px}
+
+/* mini timeline */
+.tl{display:flex;flex-direction:column;gap:8px}
+.tl-row{display:flex;gap:10px;align-items:flex-start}
+.tl-dot{
+  width:30px;height:30px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:10px;font-weight:900;color:white;line-height:1;
+  text-align:center;
+}
+.tl-body{padding-top:3px}
+.tl-body b{font-size:13px;font-weight:900;color:var(--ink);display:block;line-height:1.3}
+.tl-body span{font-size:12px;font-weight:700;color:var(--dim)}
+
+/* facts list (mystery card) */
+.facts{display:flex;flex-direction:column;gap:8px}
+.fact{
+  display:flex;align-items:flex-start;gap:10px;
+  background:var(--bg);border-radius:12px;padding:10px 12px;
+  border:2px solid var(--line);
+}
+.fact-icon{font-size:20px;flex-shrink:0;margin-top:1px}
+.fact-text{font-size:13px;font-weight:700;color:var(--ink);line-height:1.5}
+.fact-text strong{color:var(--orange)}
+
+/* vs table (AI card) */
+.vs-table{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;font-weight:800}
+.vs-col{border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.vs-col.yes{background:rgba(59,185,68,.1);border:2px solid rgba(59,185,68,.3)}
+.vs-col.no{background:rgba(255,87,51,.08);border:2px solid rgba(255,87,51,.25)}
+.vs-head{font-family:'Fredoka One',cursive;font-size:15px;margin-bottom:2px}
+.vs-head.yes{color:var(--green)}
+.vs-head.no{color:var(--orange)}
+.vs-row{display:flex;align-items:flex-start;gap:5px;color:var(--ink);line-height:1.4}
+
+/* quote pill */
+.qpill{
+  background:linear-gradient(135deg,rgba(255,214,10,.2),rgba(255,87,51,.1));
+  border:2px dashed var(--yellow);border-radius:14px;
+  padding:10px 14px;text-align:center;
+}
+.qpill .qt{font-family:'Fredoka One',cursive;font-size:14px;color:var(--ink);line-height:1.5}
+.qpill .qa{font-size:11px;font-weight:800;color:var(--dim);margin-top:4px}
+
+/* ══════════════════════════════
+   GAME CONTROLS
+══════════════════════════════ */
+.game-panel{
+  background:var(--white);border:3px solid var(--line);
+  border-radius:24px;padding:20px 22px;
+  box-shadow:0 4px 18px rgba(0,0,0,.07);
+  display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;
+}
+.gp-label{
+  font-size:16px;font-weight:900;color:var(--ink);margin-bottom:8px;
+}
+.gp-label span{color:var(--purple)}
+input[type=number]{
+  width:180px;background:var(--bg);
+  border:3px solid var(--line);color:var(--ink);
+  font-family:'Fredoka One',cursive;font-size:28px;
+  padding:10px 14px;border-radius:16px;outline:none;
+  transition:border-color .2s,box-shadow .2s;
+  display:block;
+}
+input[type=number]:focus{border-color:var(--purple);box-shadow:0 0 0 4px rgba(123,47,190,.15)}
+input[type=number]::-webkit-inner-spin-button{opacity:.5}
+.speed-group{display:flex;flex-direction:column;gap:6px;min-width:160px}
+.speed-group label{font-size:12px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+input[type=range]{accent-color:var(--purple);cursor:pointer;width:100%}
+.speed-val{font-size:13px;font-weight:900;color:var(--purple)}
+.btns{display:flex;gap:10px;margin-left:auto;align-self:flex-end}
+button{
+  font-family:'Nunito',sans-serif;font-size:15px;font-weight:900;
+  padding:13px 22px;border-radius:16px;border:3px solid transparent;cursor:pointer;
+  transition:transform .18s cubic-bezier(.34,1.56,.64,1),box-shadow .2s;
+  letter-spacing:.02em;
+}
+button:hover{transform:translateY(-3px) scale(1.06);box-shadow:0 8px 24px rgba(0,0,0,.15)}
+button:active{transform:scale(.95)}
+button:disabled{opacity:.35;cursor:not-allowed;transform:none!important;box-shadow:none}
+.btn-primary{
+  background:linear-gradient(135deg,var(--orange),#ff9a33);
+  color:white;border-color:var(--orange);
+  box-shadow:0 5px 18px rgba(255,87,51,.4);
+  font-size:17px;padding:14px 28px;
+}
+.btn-primary:hover{background:linear-gradient(135deg,#ff6f50,#ffb050)}
+.btn-ghost{background:var(--white);color:var(--purple);border-color:var(--line);box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.btn-ghost:hover{border-color:var(--purple)}
+
+/* ══════════════════════════════
+   STAGE — big number display
+══════════════════════════════ */
+.stage{
+  border:3px solid var(--line);border-radius:24px;
+  background:var(--white);padding:28px 24px 22px;
+  text-align:center;overflow:hidden;position:relative;
+  box-shadow:0 4px 18px rgba(0,0,0,.07);
+  transition:background .4s;
+}
+.stage.is-climbing{background:linear-gradient(180deg,rgba(255,87,51,.07) 0%,white 70%)}
+.stage.is-falling{background:linear-gradient(180deg,rgba(11,188,212,.07) 0%,white 70%)}
+.stage.is-done{background:linear-gradient(180deg,rgba(255,214,10,.12) 0%,white 70%)}
+.op-badge{
+  display:inline-flex;align-items:center;gap:7px;
+  font-size:14px;font-weight:900;letter-spacing:.04em;
+  padding:5px 16px;border-radius:30px;margin-bottom:8px;
+  min-height:32px;transition:background .3s,color .3s;
+  border:2px solid transparent;
+}
+.op-badge.idle{background:var(--bg);color:var(--dim);border-color:var(--line)}
+.op-badge.climb{background:rgba(255,87,51,.12);color:var(--orange);border-color:rgba(255,87,51,.3)}
+.op-badge.fall{background:rgba(11,188,212,.12);color:var(--blue);border-color:rgba(11,188,212,.3)}
+.op-badge.done{background:rgba(255,214,10,.2);color:#b8820a;border-color:var(--yellow)}
+.bignum{
+  font-family:'Fredoka One',cursive;
+  font-size:clamp(64px,16vw,128px);
+  line-height:1;letter-spacing:-.02em;
+  margin:4px 0 8px;word-break:break-all;
+  color:var(--ink);
+  transition:transform .35s cubic-bezier(.34,1.56,.64,1),color .28s;
+  will-change:transform;
+}
+.bignum.up{color:var(--orange)}
+.bignum.down{color:var(--blue)}
+.state-label{
+  font-size:13px;font-weight:900;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--dim);height:20px;
+}
+
+/* ══════════════════════════════
+   CHART
+══════════════════════════════ */
+.chartbox{
+  border:3px solid var(--line);border-radius:24px;
+  background:var(--white);padding:16px 16px 10px;
+  box-shadow:0 4px 18px rgba(0,0,0,.07);
+  position:relative;
+}
+.chartlabel{
+  display:flex;justify-content:space-between;
+  font-size:11px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--purple);margin-bottom:10px;
+}
+canvas{width:100%;height:260px;display:block;cursor:crosshair}
+.chart-tooltip{
+  position:absolute;background:var(--ink);color:white;
+  font-family:'Fredoka One',cursive;font-size:14px;
+  padding:6px 14px;border-radius:14px;pointer-events:none;
+  opacity:0;transition:opacity .12s;
+  transform:translate(-50%,-130%);white-space:nowrap;
+  box-shadow:0 4px 14px rgba(0,0,0,.22);z-index:10;
+}
+.chart-tooltip::after{
+  content:'';position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);
+  border:7px solid transparent;border-bottom:none;border-top-color:var(--ink);
+}
+
+/* ══════════════════════════════
+   STAT CARDS
+══════════════════════════════ */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat{
+  border:3px solid var(--line);border-radius:20px;background:var(--white);
+  padding:16px 18px;box-shadow:0 2px 10px rgba(0,0,0,.05);
+  transition:transform .2s cubic-bezier(.34,1.56,.64,1),box-shadow .2s;
+}
+.stat:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 8px 24px rgba(0,0,0,.1)}
+.stat .k{font-size:10px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
+.stat .v{font-family:'Fredoka One',cursive;font-size:32px;word-break:break-all;line-height:1.1}
+.stat.s-start .v{color:var(--purple)}
+.stat.s-steps .v{color:var(--blue)}
+.stat.s-peak  .v{color:var(--orange)}
+.stat.s-now   .v{color:var(--green)}
+.stat.s-start{border-color:rgba(123,47,190,.3)}
+.stat.s-steps{border-color:rgba(11,188,212,.3)}
+.stat.s-peak {border-color:rgba(255,87,51,.3)}
+.stat.s-now  {border-color:rgba(59,185,68,.3)}
+
+/* ══════════════════════════════
+   TRAIL
+══════════════════════════════ */
+.trail-wrap{}
+.trail-title{
+  font-size:11px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--dim);margin-bottom:8px;
+}
+.trail{display:flex;flex-wrap:wrap;gap:7px;min-height:30px}
+.chip{
+  font-size:14px;font-weight:900;padding:5px 13px;border-radius:20px;
+  border:2.5px solid transparent;
+  animation:chipPop .32s cubic-bezier(.34,1.56,.64,1) backwards;
+  cursor:default;transition:transform .15s cubic-bezier(.34,1.56,.64,1);
+}
+.chip:hover{transform:scale(1.2)}
+.chip.odd {background:rgba(255,87,51,.1);color:var(--orange);border-color:rgba(255,87,51,.35)}
+.chip.even{background:rgba(11,188,212,.1);color:var(--blue);border-color:rgba(11,188,212,.35)}
+.chip.one {background:var(--yellow);color:#7a5800;border-color:#e6c000;font-size:15px}
+@keyframes chipPop{
+  from{opacity:0;transform:scale(.3) translateY(14px)}
+  to{opacity:1;transform:scale(1) translateY(0)}
+}
+
+/* ══════════════════════════════
+   LANDED + CONFETTI
+══════════════════════════════ */
+.landed{
+  text-align:center;
+  font-family:'Fredoka One',cursive;font-size:26px;
+  color:var(--orange);opacity:0;transition:opacity .5s;
+}
+.landed.show{opacity:1;animation:landedPop .7s cubic-bezier(.34,1.56,.64,1)}
+@keyframes landedPop{
+  from{transform:scale(.4) rotate(-6deg)}
+  60%{transform:scale(1.1) rotate(2deg)}
+  to{transform:scale(1) rotate(0)}
+}
+#confetti-canvas{
+  position:fixed;top:0;left:0;width:100%;height:100%;
+  pointer-events:none;z-index:999;
+}
+
+/* ══════════════════════════════
+   FOOTER
+══════════════════════════════ */
+.foot{
+  text-align:center;color:var(--dim);font-size:12px;font-weight:700;line-height:1.8;
+  padding-top:4px;
+}
+.foot .w{color:var(--orange)}
+.foot .c{color:var(--blue)}
+
+/* ══════════════════════════════
+   RESPONSIVE
+══════════════════════════════ */
+@media(max-width:680px){
+  .about-grid{grid-template-columns:1fr}
+  .rules-strip{grid-template-columns:1fr;gap:10px}
+  .rule-divider{flex-direction:row}
+  .stats{grid-template-columns:1fr 1fr}
+}
+@media(max-width:520px){
+  .btns{margin-left:0;width:100%}
+  .btns button{flex:1}
+  input[type=number]{width:100%}
+  .game-panel{flex-direction:column;align-items:stretch}
+}
+</style>
+</head>
+<body>
+
+<canvas id="confetti-canvas"></canvas>
+<div class="bg-stars" id="bgStars"></div>
+
+<div class="wrap">
+
+  <!-- ══ HERO ══ -->
+  <header>
+    <div class="badge">⚡ The 3n + 1 Challenge ⚡</div>
+    <div class="hero-title">Hailstone!</div>
+    <p class="hero-sub">A number puzzle so simple a 5th grader can understand it — yet <strong>no mathematician or computer has ever solved it</strong>. Ready to explore the mystery?</p>
+  </header>
+
+  <!-- ══ QUICK RULES STRIP ══ -->
+  <div class="rules-strip">
+    <div class="rule-box odd">
+      <div class="rule-icon">⬆️</div>
+      <div class="rule-info">
+        <div class="rule-label odd">If it's ODD</div>
+        <div class="rule-formula">× 3 + 1</div>
+        <div class="rule-desc">Multiply by 3, then add 1</div>
+      </div>
+    </div>
+    <div class="rule-divider">
+      <span>or</span>
+    </div>
+    <div class="rule-box even">
+      <div class="rule-icon">⬇️</div>
+      <div class="rule-info">
+        <div class="rule-label even">If it's EVEN</div>
+        <div class="rule-formula">÷ 2</div>
+        <div class="rule-desc">Divide by 2</div>
+      </div>
+    </div>
+    <div class="rule-goal">
+      Keep going until you reach <em>1</em> — every number ever tried gets there! ⭐
+    </div>
+  </div>
+
+  <!-- ══ ABOUT ══ -->
+  <div class="about-header">
+    <h2>🌩️ The Hailstone Mystery</h2>
+    <p>A 90-year-old puzzle that has stumped every expert — and every AI — on Earth.</p>
+  </div>
+
+  <div class="about-grid">
+
+    <!-- Card 1: What it is -->
+    <div class="acard c-orange">
+      <div class="acard-top">
+        <div class="acard-emoji">⚡</div>
+        <div class="acard-meta">
+          <span class="acard-tag">What is it?</span>
+          <h3>The Bouncing Number Game</h3>
+        </div>
+      </div>
+      <p style="font-size:13px;font-weight:700;color:var(--dim);line-height:1.65">
+        Pick <em>any</em> number. Apply the two rules above. Watch the number bounce wildly up and down — like hailstones tumbling inside a storm cloud — before finally crashing to&nbsp;1.
+      </p>
+      <div class="seq-demo">
+        <span class="seq-n odd">27</span>
+        <span class="seq-arrow">→</span>
+        <span class="seq-n odd">82</span>
+        <span class="seq-arrow">→</span>
+        <span class="seq-n even">41</span>
+        <span class="seq-arrow">→</span>
+        <span class="seq-n odd">124</span>
+        <span class="seq-arrow">→</span>
+        <span class="seq-n even">62</span>
+        <span class="seq-arrow">→ ···</span>
+        <span class="seq-n one">1</span>
+      </div>
+      <div class="seq-caption">27 takes 111 bounces — peaking at 9,232 — before landing on 1!</div>
+    </div>
+
+    <!-- Card 2: History -->
+    <div class="acard c-purple">
+      <div class="acard-top">
+        <div class="acard-emoji">📜</div>
+        <div class="acard-meta">
+          <span class="acard-tag">The History</span>
+          <h3>Who Found This Weird Pattern?</h3>
+        </div>
+      </div>
+      <p style="font-size:13px;font-weight:700;color:var(--dim);line-height:1.65">
+        A German student named <strong style="color:var(--ink)">Lothar Collatz</strong> discovered it in the 1930s while doodling with numbers. He shared it — and mathematicians have been obsessed ever since.
+      </p>
+      <div class="tl">
+        <div class="tl-row">
+          <div class="tl-dot" style="background:var(--orange)">30s</div>
+          <div class="tl-body"><b>Collatz finds the pattern</b><span>shares it quietly with friends</span></div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-dot" style="background:var(--purple)">70s</div>
+          <div class="tl-body"><b>Goes viral in math circles</b><span>prizes offered — none ever claimed</span></div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-dot" style="background:var(--blue)">00s</div>
+          <div class="tl-body"><b>Computers check billions</b><span>every one reaches 1 — still no proof</span></div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-dot" style="background:var(--green)">Now</div>
+          <div class="tl-body"><b>Still unsolved!</b><span>one of math's greatest open mysteries</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 3: Why unsolved -->
+    <div class="acard c-blue">
+      <div class="acard-top">
+        <div class="acard-emoji">♾️</div>
+        <div class="acard-meta">
+          <span class="acard-tag">Why Can't Anyone Solve It?</span>
+          <h3>The Problem Is Infinity</h3>
+        </div>
+      </div>
+      <div class="facts">
+        <div class="fact">
+          <div class="fact-icon">🔢</div>
+          <div class="fact-text">Computers have checked every number up to <strong>295 quintillion</strong>. They all reach 1.</div>
+        </div>
+        <div class="fact">
+          <div class="fact-icon">♾️</div>
+          <div class="fact-text">But there are <strong>infinitely many numbers</strong>. You can never "finish" checking them all.</div>
+        </div>
+        <div class="fact">
+          <div class="fact-icon">💡</div>
+          <div class="fact-text">A real proof needs one clever idea that covers <strong>every number at once</strong> — nobody has found it.</div>
+        </div>
+      </div>
+      <div class="qpill">
+        <div class="qt">"Mathematics is not yet ready for such problems."</div>
+        <div class="qa">— Paul Erdős, legendary mathematician</div>
+      </div>
+    </div>
+
+    <!-- Card 4: Why not AI -->
+    <div class="acard c-green">
+      <div class="acard-top">
+        <div class="acard-emoji">🤖</div>
+        <div class="acard-meta">
+          <span class="acard-tag">Why Can't AI Crack It?</span>
+          <h3>Checking ≠ Proving</h3>
+        </div>
+      </div>
+      <p style="font-size:13px;font-weight:700;color:var(--dim);line-height:1.6">
+        AI can check numbers <em>blazing fast</em> — but it hits the same wall as every computer.
+      </p>
+      <div class="vs-table">
+        <div class="vs-col yes">
+          <div class="vs-head yes">✅ AI CAN</div>
+          <div class="vs-row">✔ Check a billion numbers in seconds</div>
+          <div class="vs-row">✔ Find patterns in huge data</div>
+          <div class="vs-row">✔ Spot trends quickly</div>
+        </div>
+        <div class="vs-col no">
+          <div class="vs-head no">❌ AI CAN'T</div>
+          <div class="vs-row">✘ Check infinitely many numbers</div>
+          <div class="vs-row">✘ Invent new math logic</div>
+          <div class="vs-row">✘ Write a complete proof</div>
+        </div>
+      </div>
+      <div class="qpill" style="background:linear-gradient(135deg,rgba(59,185,68,.12),rgba(11,188,212,.08));border-color:rgba(59,185,68,.5)">
+        <div class="qt">Maybe the person who solves this is reading right now! 🌟</div>
+      </div>
+    </div>
+
+  </div><!-- /about-grid -->
+
+  <!-- ══ GAME PANEL ══ -->
+  <div class="game-panel">
+    <div>
+      <div class="gp-label">Pick your <span>number</span>:</div>
+      <input id="start" type="number" min="1" step="1" value="27">
+    </div>
+    <div class="speed-group">
+      <label for="speed">⚡ Speed</label>
+      <input id="speed" type="range" min="0" max="100" value="55">
+      <span class="speed-val" id="speedval">brisk</span>
+    </div>
+    <div class="btns">
+      <button class="btn-ghost" id="step">👣 Step</button>
+      <button class="btn-primary" id="drop">🚀 Drop it!</button>
+      <button class="btn-ghost" id="reset">🔄 Reset</button>
+    </div>
+  </div>
+
+  <!-- ══ STAGE ══ -->
+  <div class="stage" id="stage">
+    <div class="op-badge idle" id="op">ready to bounce!</div>
+    <div class="bignum" id="bignum">27</div>
+    <div class="state-label" id="state">choose a number above</div>
+  </div>
+
+  <!-- ══ CHART ══ -->
+  <div class="chartbox">
+    <div class="chartlabel">
+      <span>📈 Number Journey (log scale)</span>
+      <span id="charthint">drop a number to start!</span>
+    </div>
+    <canvas id="chart"></canvas>
+    <div class="chart-tooltip" id="chartTooltip"></div>
+  </div>
+
+  <!-- ══ STATS ══ -->
+  <div class="stats">
+    <div class="stat s-start"><div class="k">🎯 Started at</div><div class="v" id="s-start">27</div></div>
+    <div class="stat s-steps"><div class="k">🦶 Steps taken</div><div class="v" id="s-steps">0</div></div>
+    <div class="stat s-peak"><div class="k">🏔️ Highest peak</div><div class="v" id="s-peak">27</div></div>
+    <div class="stat s-now"><div class="k">👁️ Right now</div><div class="v" id="s-now">27</div></div>
+  </div>
+
+  <!-- ══ TRAIL ══ -->
+  <div class="trail-wrap">
+    <div class="trail-title">Number trail — <span style="color:var(--orange)">orange = odd</span> · <span style="color:var(--blue)">blue = even</span> · <span style="color:#b8820a">gold = 1</span></div>
+    <div class="trail" id="trail"></div>
+  </div>
+
+  <div class="landed" id="landed"></div>
+
+  <p class="foot">
+    <span class="w">odd → ×3 + 1 → bounces up! ⬆️</span> &nbsp;·&nbsp;
+    <span class="c">even → ÷ 2 → comes down ⬇️</span><br>
+    Nobody has proved it always reaches 1 — this mystery has puzzled mathematicians since the 1930s 🤯
+  </p>
+
+</div><!-- /wrap -->
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const startInput=$('start'), speedInput=$('speed'), speedValEl=$('speedval');
+  const opEl=$('op'), bignum=$('bignum'), stateEl=$('state'), stageEl=$('stage');
+  const sStart=$('s-start'), sSteps=$('s-steps'), sPeak=$('s-peak'), sNow=$('s-now');
+  const trailEl=$('trail'), landedEl=$('landed'), chartHint=$('charthint');
+  const dropBtn=$('drop'), stepBtn=$('step'), resetBtn=$('reset');
+  const canvas=$('chart'), ctx=canvas.getContext('2d');
+  const tooltip=$('chartTooltip');
+  const confettiCanvas=$('confetti-canvas');
+  const cctx=confettiCanvas.getContext('2d');
+
+  let cur, start, steps, peak, seq, running=false, timer=null, done=false;
+  let hoveredIdx=-1, pointCache=[];
+
+  const ONE=1n, TWO=2n, THREE=3n;
+  const fmt=n=>n.toString();
+  const delay=()=>Math.round(900-(+speedInput.value)*8.3);
+  const speedWord=()=>{
+    const v=+speedInput.value;
+    return v<20?'🐢 slow':v<45?'🚶 gentle':v<70?'🏃 brisk':v<88?'🚗 fast':'⚡ zoom!';
+  };
+
+  // ── background stars ──
+  (()=>{
+    const c=$('bgStars');
+    const cols=['#ff5733','#0bbcd4','#7b2fbe','#ffd60a','#3cb944','#ff4da6'];
+    for(let i=0;i<22;i++){
+      const b=document.createElement('div'); b.className='bg-star';
+      const sz=12+Math.random()*70;
+      b.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;`+
+        `background:${cols[Math.floor(Math.random()*cols.length)]};`+
+        `animation-duration:${10+Math.random()*18}s;animation-delay:${-Math.random()*22}s;`;
+      c.appendChild(b);
+    }
+  })();
+
+  // ── confetti ──
+  let confettiBits=[], confettiRunning=false;
+  function launchConfetti(){
+    confettiCanvas.width=window.innerWidth; confettiCanvas.height=window.innerHeight;
+    const cols=['#ff5733','#0bbcd4','#ffd60a','#7b2fbe','#3cb944','#ff4da6','#ff9a33'];
+    confettiBits=[];
+    for(let i=0;i<160;i++){
+      confettiBits.push({
+        x:Math.random()*window.innerWidth, y:-20-Math.random()*200,
+        w:6+Math.random()*8, h:4+Math.random()*6,
+        color:cols[Math.floor(Math.random()*cols.length)],
+        vx:(Math.random()-0.5)*4, vy:2+Math.random()*5,
+        rot:Math.random()*360, rv:(Math.random()-0.5)*8, life:1
+      });
+    }
+    confettiRunning=true;
+    requestAnimationFrame(animateConfetti);
+  }
+  function animateConfetti(){
+    if(!confettiRunning) return;
+    cctx.clearRect(0,0,confettiCanvas.width,confettiCanvas.height);
+    let alive=0;
+    confettiBits.forEach(b=>{
+      b.x+=b.vx; b.y+=b.vy; b.vy+=0.12; b.rot+=b.rv; b.life-=0.008;
+      if(b.life>0&&b.y<confettiCanvas.height){ alive++;
+        cctx.save(); cctx.translate(b.x,b.y); cctx.rotate(b.rot*Math.PI/180);
+        cctx.globalAlpha=b.life; cctx.fillStyle=b.color;
+        cctx.fillRect(-b.w/2,-b.h/2,b.w,b.h); cctx.restore();
+      }
+    });
+    if(alive>0) requestAnimationFrame(animateConfetti);
+    else{ confettiRunning=false; cctx.clearRect(0,0,confettiCanvas.width,confettiCanvas.height); }
+  }
+
+  // ── chart rainbow palette ──
+  const PAL=['#ff5733','#ff9a33','#ffd60a','#a0e040','#3cb944','#0bbcd4','#4fc3f7','#7b2fbe','#ff4da6'];
+  function ptColor(i,total){
+    if(total<=1) return PAL[0];
+    const t=(i/(total-1))*(PAL.length-1), lo=Math.floor(t), hi=Math.min(lo+1,PAL.length-1), f=t-lo;
+    const p=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+    const a=p(PAL[lo]), b=p(PAL[hi]);
+    return `rgb(${Math.round(a[0]+(b[0]-a[0])*f)},${Math.round(a[1]+(b[1]-a[1])*f)},${Math.round(a[2]+(b[2]-a[2])*f)})`;
+  }
+
+  function setupCanvas(){
+    const dpr=window.devicePixelRatio||1, w=canvas.clientWidth, h=canvas.clientHeight;
+    canvas.width=w*dpr; canvas.height=h*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+    return {w,h};
+  }
+  function drawChart(){
+    const {w,h}=setupCanvas(); ctx.clearRect(0,0,w,h);
+    const pad={l:10,r:10,t:18,b:12}, n=seq.length;
+    const logs=seq.map(v=>{
+      const s=v.toString(), lead=parseFloat(s.slice(0,15))||1;
+      return (s.length-1)+Math.log10(lead/Math.pow(10,Math.min(14,s.length-1)));
+    });
+    const maxL=Math.max(...logs,.0001), plotW=w-pad.l-pad.r, plotH=h-pad.t-pad.b;
+    const X=i=>pad.l+(n<=1?plotW/2:(i/(n-1))*plotW);
+    const Y=l=>pad.t+plotH-(l/maxL)*plotH;
+    // grid
+    ctx.strokeStyle='rgba(123,47,190,.08)'; ctx.lineWidth=1;
+    for(let g=0;g<=4;g++){const y=pad.t+(g/4)*plotH; ctx.beginPath(); ctx.moveTo(pad.l,y); ctx.lineTo(w-pad.r,y); ctx.stroke();}
+    if(n<2){chartHint.textContent='drop a number to start! 🎯'; return;}
+    chartHint.textContent=n+' numbers explored 🔍';
+    // area
+    const ag=ctx.createLinearGradient(0,pad.t,0,h);
+    ag.addColorStop(0,'rgba(123,47,190,.12)'); ag.addColorStop(1,'rgba(123,47,190,.01)');
+    ctx.beginPath(); ctx.moveTo(X(0),Y(logs[0]));
+    for(let i=1;i<n;i++) ctx.lineTo(X(i),Y(logs[i]));
+    ctx.lineTo(X(n-1),h-pad.b); ctx.lineTo(X(0),h-pad.b); ctx.closePath();
+    ctx.fillStyle=ag; ctx.fill();
+    // line
+    ctx.lineWidth=2.5; ctx.lineJoin='round'; ctx.lineCap='round';
+    for(let i=1;i<n;i++){
+      const lg=ctx.createLinearGradient(X(i-1),0,X(i),0);
+      lg.addColorStop(0,ptColor(i-1,n)); lg.addColorStop(1,ptColor(i,n));
+      ctx.strokeStyle=lg; ctx.beginPath(); ctx.moveTo(X(i-1),Y(logs[i-1])); ctx.lineTo(X(i),Y(logs[i])); ctx.stroke();
+    }
+    // dots
+    pointCache=[];
+    const showLabel=n<=28, dotR=n>300?2.5:n>100?3.5:n>50?4.5:6;
+    for(let i=0;i<n;i++){
+      const x=X(i), y=Y(logs[i]), col=ptColor(i,n);
+      const isH=(i===hoveredIdx), isL=(i===n-1), r=isH?dotR+4:isL?dotR+2:dotR;
+      pointCache.push({x,y,val:seq[i],idx:i});
+      if(isH||isL){ctx.shadowColor=col; ctx.shadowBlur=isH?18:10;}
+      ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fillStyle=col; ctx.fill(); ctx.shadowBlur=0;
+      ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.strokeStyle='rgba(255,255,255,.8)'; ctx.lineWidth=1.8; ctx.stroke();
+      if(showLabel){
+        const lbl=seq[i].toString(), fs=Math.max(8,Math.min(11,32-n));
+        ctx.font=`900 ${fs}px Nunito,sans-serif`; ctx.textAlign='center'; ctx.textBaseline='bottom';
+        ctx.fillStyle='rgba(26,26,78,.85)'; ctx.fillText(lbl,x,y-r-2);
+      }
+    }
+  }
+
+  canvas.addEventListener('mousemove',e=>{
+    const rect=canvas.getBoundingClientRect(), mx=e.clientX-rect.left, my=e.clientY-rect.top;
+    let minD=28, found=-1;
+    pointCache.forEach((p,i)=>{ const d=Math.hypot(p.x-mx,p.y-my); if(d<minD){minD=d;found=i;} });
+    if(found!==hoveredIdx){ hoveredIdx=found; drawChart(); }
+    if(found>=0){
+      const pt=pointCache[found];
+      tooltip.textContent=`#${pt.idx+1}: ${pt.val.toString()}`; tooltip.style.opacity='1';
+      const br=canvas.parentElement.getBoundingClientRect(), cr=canvas.getBoundingClientRect();
+      tooltip.style.left=(cr.left-br.left+pt.x)+'px'; tooltip.style.top=(cr.top-br.top+pt.y)+'px';
+    } else tooltip.style.opacity='0';
+  });
+  canvas.addEventListener('mouseleave',()=>{ hoveredIdx=-1; tooltip.style.opacity='0'; drawChart(); });
+
+  // ── core ──
+  function reset(){
+    stop(); done=false; start=parseStart(); cur=start; steps=0; peak=start; seq=[start];
+    render(null); drawChart(); trailEl.innerHTML=''; addChip(start);
+    landedEl.classList.remove('show'); stateEl.textContent='choose a number above';
+    opEl.textContent='ready to bounce!'; opEl.className='op-badge idle';
+    stageEl.className='stage';
+    dropBtn.disabled=false; stepBtn.disabled=false; dropBtn.textContent='🚀 Drop it!';
+  }
+  function parseStart(){
+    let raw=(startInput.value||'').trim();
+    if(!/^[0-9]+$/.test(raw)){raw='1'; startInput.value='1';}
+    let n; try{n=BigInt(raw);}catch(e){n=1n;}
+    if(n<1n){n=1n; startInput.value='1';} return n;
+  }
+  function step(){
+    if(done) return;
+    if(cur===ONE){finish(); return;}
+    let climb;
+    if(cur%TWO===0n){cur=cur/TWO; climb=false;} else{cur=cur*THREE+ONE; climb=true;}
+    steps++; if(cur>peak) peak=cur; seq.push(cur);
+    if(seq.length>4000) seq.shift();
+    render(climb); addChip(cur); drawChart();
+    if(cur===ONE) finish();
+  }
+  function finish(){
+    done=true; stop();
+    stateEl.textContent='🎉 Landed at 1!';
+    opEl.textContent='Reached 4 → 2 → 1! Every number finds home! 🏠'; opEl.className='op-badge done';
+    stageEl.className='stage is-done';
+    landedEl.textContent='🎊 Landed at 1 after '+steps+' step'+(steps===1?'':'s')+'! Amazing!';
+    landedEl.classList.add('show');
+    dropBtn.disabled=true; stepBtn.disabled=true; dropBtn.textContent='🎉 Landed!';
+    launchConfetti();
+  }
+  function render(climb){
+    bignum.textContent=fmt(cur);
+    sNow.textContent=fmt(cur); sSteps.textContent=steps;
+    sPeak.textContent=fmt(peak); sStart.textContent=fmt(start);
+    bignum.classList.remove('up','down');
+    if(climb===true){
+      opEl.textContent='ODD → × 3 + 1 🚀'; opEl.className='op-badge climb';
+      stateEl.textContent='⬆️ climbing!'; stageEl.className='stage is-climbing';
+      bignum.style.transform='scale(1.2) rotate(-4deg)'; void bignum.offsetWidth; bignum.classList.add('up');
+    } else if(climb===false){
+      opEl.textContent='EVEN → ÷ 2 ⬇️'; opEl.className='op-badge fall';
+      stateEl.textContent='⬇️ falling...'; stageEl.className='stage is-falling';
+      bignum.style.transform='scale(.82) rotate(3deg)'; void bignum.offsetWidth; bignum.classList.add('down');
+    }
+    requestAnimationFrame(()=>{ bignum.style.transform='scale(1) rotate(0deg)'; });
+  }
+  function addChip(n){
+    const c=document.createElement('span');
+    c.className='chip '+(n===ONE?'one':(n%TWO===0n?'even':'odd'));
+    c.textContent=fmt(n); trailEl.appendChild(c);
+    while(trailEl.children.length>120) trailEl.removeChild(trailEl.firstChild);
+  }
+  function play(){
+    if(done){reset();} if(cur===ONE){finish();return;}
+    running=true; dropBtn.textContent='⏸️ Pause';
+    const tick=()=>{ if(!running) return; step(); if(cur===ONE||done) return; timer=setTimeout(tick,delay()); };
+    tick();
+  }
+  function stop(){
+    running=false; if(timer){clearTimeout(timer); timer=null;}
+    if(!done) dropBtn.textContent='🚀 Drop it!';
+  }
+
+  dropBtn.addEventListener('click',()=>running?stop():play());
+  stepBtn.addEventListener('click',()=>{stop(); if(done) return; step();});
+  resetBtn.addEventListener('click',()=>reset());
+  startInput.addEventListener('change',()=>reset());
+  startInput.addEventListener('keydown',e=>{if(e.key==='Enter'){reset();play();}});
+  speedInput.addEventListener('input',()=>{ speedValEl.textContent=speedWord(); });
+  window.addEventListener('resize',drawChart);
+
+  speedValEl.textContent=speedWord();
+  reset();
+})();
+</script>
+</body>
+</html>
